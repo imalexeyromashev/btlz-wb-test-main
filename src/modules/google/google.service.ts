@@ -14,24 +14,20 @@ export async function updateSpreadsheet(spreadsheetId: string) {
 
     const tariffs = await knex("tariffs")
         .select("*")
-        .orderBy("delivery_coef", "asc");
+        .orderBy("delivery_coef_expr", "asc");
 
     const values = [
         [
             "date",
-            "warehouse_id",
             "warehouse_name",
-            "box_type_id",
-            "storage_coef",
-            "delivery_coef",
+            "storage_coef_expr",
+            "delivery_coef_expr",
         ],
         ...tariffs.map((t) => [
             t.date,
-            t.warehouse_id,
             t.warehouse_name,
-            t.box_type_id,
-            t.storage_coef,
-            t.delivery_coef,
+            t.storage_coef_expr,
+            t.delivery_coef_expr,
         ]),
     ];
 

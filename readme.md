@@ -1,54 +1,81 @@
-# Шаблон для выполнения тестового задания
+# Сервис сбора тарифов Wildberries
 
-## Описание
-Шаблон подготовлен для того, чтобы попробовать сократить трудоемкость выполнения тестового задания.
+Сервис для автоматического сбора и хранения тарифов Wildberries на доставку и хранение коробов. Данные обновляются ежечасно и сохраняются в PostgreSQL.
 
-В шаблоне настоены контейнеры для `postgres` и приложения на `nodejs`.  
-Для взаимодействия с БД используется `knex.js`.  
-В контейнере `app` используется `build` для приложения на `ts`, но можно использовать и `js`.
+## Функциональность
 
-Шаблон не является обязательным!\
-Можно использовать как есть или изменять на свой вкус.
+- Ежечасный сбор данных из API Wildberries (тарифы для коробов)
+- Автоматическое сохранение в PostgreSQL с обновлением данных за текущий день
+- Выгрузка данных в Google Sheets (поддерживается множество таблиц)
+- Полная контейнеризация с Docker
+- Автоматические миграции базы данных при запуске
 
-Все настройки можно найти в файлах:
-- compose.yaml
-- dockerfile
-- package.json
-- tsconfig.json
-- src/config/env/env.ts
-- src/config/knex/knexfile.ts
+## Быстрый старт
 
-## Команды:
+### 1. Клонирование репозитория
 
-Запуск базы данных:
 ```bash
-docker compose up -d --build postgres
+git clone https://github.com/imalexeyromashev/btlz-wb-test-main.git
+cd btlz-wb-test-main
 ```
 
-Для выполнения миграций и сидов не из контейнера:
-```bash
-npm run knex:dev migrate latest
+### 2. Настройка переменных окружения
+
+Создайте файл `.env` в корне проекта:
+
+```env
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=postgres
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+
+APP_PORT=3000
+
+# Токен API Wildberries 
+WB_API_TOKEN=ваш_токен
+
+# Для интеграции с Google Sheets 
+GOOGLE_SERVICE_ACCOUNT_EMAIL=your-service-account@project.iam.gserviceaccount.com
+GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\ваш_токен...\n-----END PRIVATE KEY-----\n"
 ```
 
-```bash
-npm run knex:dev seed run
-```
-Также можно использовать и остальные команды (`migrate make <name>`,`migrate up`, `migrate down` и т.д.)
+### 3. Запуск приложения
 
-Для запуска приложения в режиме разработки:
 ```bash
-npm run dev
-```
-
-Запуск проверки самого приложения:
-```bash
-docker compose up -d --build app
-```
-
-Для финальной проверки рекомендую:
-```bash
-docker compose down --rmi local --volumes
 docker compose up --build
 ```
 
-PS: С наилучшими пожеланиями!
+Приложение автоматически:
+- Создаст таблицы в PostgreSQL
+- Добавит тестовую запись для Google Sheets
+- Начнет ежечасный сбор данных (в 0 минут каждого часа)
+
+### 4. Проверка работы
+
+**Просмотр логов:**
+```bash
+docker compose logs -f app
+```
+
+**Проверка данных в PostgreSQL:**
+```bash
+docker exec -it postgres psql -U postgres -d postgres
+SELECT * FROM tariffs LIMIT 10;
+\q
+```
+
+## Команды для разработки
+
+```bash
+# Запуск в режиме разработки
+npm run dev
+
+# Миграции
+npm run knex:dev migrate latest
+npm run knex:dev seed run
+
+# Остановка и полная пересборка
+docker compose down --rmi local --volumes
+docker compose up --build
+```

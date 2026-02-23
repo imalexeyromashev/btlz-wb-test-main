@@ -8,13 +8,13 @@ export async function up(knex) {
 
         table.date("date").notNullable();
 
-        table.integer("warehouse_id").notNullable();
+        table.integer("warehouse_id").notNullable().defaultTo(0);
         table.string("warehouse_name").notNullable();
 
-        table.integer("box_type_id").notNullable();
+        table.integer("box_type_id").notNullable().defaultTo(1);
 
-        table.float("storage_coef").notNullable();
-        table.float("delivery_coef").notNullable();
+        table.float("storage_coef_expr").notNullable().defaultTo(0);
+        table.float("delivery_coef_expr").notNullable().defaultTo(0);
 
         table.timestamps(true, true);
 
