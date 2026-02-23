@@ -1,24 +1,20 @@
-# your node version
-FROM node:20-alpine AS deps-prod
+FROM node:20-alpine AS deps
 
 WORKDIR /app
 
-COPY ./package*.json .
+COPY package*.json ./
+RUN npm install
 
-RUN npm install --omit=dev
-
-FROM deps-prod AS build
-
-RUN npm install --include=dev
-
+FROM deps AS build
 COPY . .
-
 RUN npm run build
 
 FROM node:20-alpine AS prod
 
 WORKDIR /app
 
-COPY --from=build /app/package*.json .
-COPY --from=deps-prod /app/node_modules ./node_modules
+COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY package*.json ./
+
+CMD ["node", "dist/app.js"]
